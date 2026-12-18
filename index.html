@@ -857,7 +857,7 @@
 
   <div class="invite-cover" id="cover" role="dialog" aria-modal="true" aria-label="Invitation">
     <div class="cover-frame">
-      <p class="cover-kicker">You are cordially invited</p>
+      <p class="cover-kicker">You are cordially invited by</p>
       <h1 class="cover-names">Harsharadhya <span>&amp;</span> Shambhavi</h1>
       <div class="cover-rule" aria-hidden="true"></div>
       <p class="cover-sub">to celebrate their little one's naming ceremony</p>
@@ -1145,7 +1145,9 @@
           </svg>
         </div>
         <p class="with-love">With love,</p>
+        <p class="closing-names">Kumaraswamy &amp; Nagamani</p>
         <p class="closing-names">Harsharadhya &amp; Shambhavi</p>
+        <p class="closing-names">Anusha</p>
       </div>
     </div>
   </section>
@@ -1177,19 +1179,29 @@
 
   <script>
     (function () {
-      // 1. Gentle auto-scroll 5 seconds after the invitation is opened (unless the visitor scrolls first)
+      // 1. Gentle auto-scroll through each section every 10 seconds (unless the visitor interacts)
       var userInteracted = false;
-      function cancelAutoScroll() { userInteracted = true; }
+      var sectionScrollTimer = null;
+      function cancelAutoScroll() {
+        userInteracted = true;
+        clearTimeout(sectionScrollTimer);
+      }
       function scheduleAutoScroll() {
-        ['scroll', 'touchstart', 'wheel', 'keydown'].forEach(function (ev) {
+        var sections = document.querySelectorAll('section');
+        var nextSection = 1;
+        // Explicit visitor input cancels auto-scroll; its own scroll events must not cancel it.
+        ['touchstart', 'wheel', 'keydown', 'pointerdown'].forEach(function (ev) {
           window.addEventListener(ev, cancelAutoScroll, { passive: true, once: true });
         });
-        setTimeout(function () {
-          if (!userInteracted && window.scrollY < 40) {
-            var msgSection = document.getElementById('message');
-            if (msgSection) msgSection.scrollIntoView({ behavior: 'smooth' });
+        function advanceSection() {
+          if (userInteracted || nextSection >= sections.length) return;
+          if (nextSection === 1 && window.scrollY >= 40) return;
+          sections[nextSection++].scrollIntoView({ behavior: 'smooth' });
+          if (nextSection < sections.length) {
+            sectionScrollTimer = setTimeout(advanceSection, 10000);
           }
-        }, 5000);
+        }
+        sectionScrollTimer = setTimeout(advanceSection, 10000);
       }
 
       // 2. Countdown Timer (Asia/Kolkata: 2027-01-03 11:00:00+05:30)
